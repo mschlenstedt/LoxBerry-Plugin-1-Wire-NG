@@ -236,6 +236,23 @@
 		<div class="lb_flex-container OWFS ui-state-disabled">
 			<div	class="lb_flex-item-label">
 				<label	class="control-label"
+					for="keeplast1"><TMPL_VAR OWFS.LABEL_KEEPLAST_1></label>
+			</div>
+			<div	class="lb_flex-item-spacer"></div>
+			<div	class="lb_flex-item">
+					<label	class="control-label" for="keeplast"><TMPL_VAR OWFS.LABEL_KEEPLAST_2></label>
+					<input type="checkbox" name="keeplast" id="keeplast">
+			</div>
+			<div	class="lb_flex-item-spacer"></div>
+			<div	class="lb_flex-item-help hint">
+				<TMPL_VAR OWFS.HINT_KEEPLAST>
+			</div>
+			<div	class="lb_flex-item-spacer"></div>
+		</div>
+
+		<div class="lb_flex-container OWFS ui-state-disabled">
+			<div	class="lb_flex-item-label">
+				<label	class="control-label"
 					for="fake"><TMPL_VAR OWFS.LABEL_FAKE></label>
 			</div>
 			<div	class="lb_flex-item-spacer"></div>
@@ -582,6 +599,7 @@ function saveOWFS() {
 			refreshdev: $('#refreshdev').val(),
 			refreshval: $('#refreshval').val(),
 			uncached: $('#uncached').is(":checked"),
+			keeplast: $('#keeplast').is(":checked"),
 		}
 	// Add all Busses
 	var idArray = [];
@@ -806,6 +824,7 @@ function getconfig(config) {
 			} else {
 				$("#uncached").prop('checked', false).checkboxradio("refresh");
 			}
+			$("#keeplast").prop('checked', data.keeplast === "true").checkboxradio("refresh");
 			if(data.refreshdev) {
 				$("#refreshdev").val(data.refreshdev);
 			} else {
