@@ -505,6 +505,7 @@ sub saveowfs
 	$cfg->{pullup} = $q->{pullup};
 	$cfg->{tempscale} = $q->{tempscale};
 	$cfg->{uncached} = $q->{uncached};
+	$cfg->{keeplast} = $q->{keeplast};
 	$q->{refreshdev} =~ s/,/\./g;
 	$cfg->{refreshdev} = $q->{refreshdev};
 	$q->{refreshval} =~ s/,/\./g;

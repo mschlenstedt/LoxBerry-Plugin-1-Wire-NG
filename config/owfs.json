@@ -3,6 +3,7 @@
    "gpio" : "false",
    "httpdport" : "2121",
    "i2c" : "false",
+   "keeplast" : "false",
    "refreshdev" : "300",
    "refreshval" : "60",
    "serial2usb" : "false",

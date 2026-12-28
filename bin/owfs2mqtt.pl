@@ -128,6 +128,10 @@ if ( is_enabled($owfscfg->{"uncached"}) ) {
 	$uncached="";
 }
 
+# What to send if a value cannot be read
+my $keeplast = is_enabled($owfscfg->{"keeplast"});
+LOGDEB "If reading fails: " . ($keeplast ? "Keep last valid value" : "Send -9999");
+
 # OWFS Server Port
 if ( $owfscfg->{"serverport"} ) {
 	$serverport=$owfscfg->{"serverport"};
@@ -232,7 +236,8 @@ while (1) {
 			# Read devices/values
 			my @values = split(/,/,$values{$device});
 			foreach (@values) {
-				my $value = owreadvalue("$uncached" . "\/$device", "$_");
+				my $value = owreadvalue("$uncached" . "\/$device", "$_", $cache{"$device"}{"$_"});
+				next if !defined($value); # Read error and no valid value so far
 				$value =~ s/^\s+//;
 				if ( $cache{"$device"}{"$_"} eq $value && !$republish ) {
 					LOGDEB "Default: Read Value: " . $uncached . "/" . $device . "/" . $_ . ": " . $value . " -> Value not changed -> skipping";
@@ -305,7 +310,8 @@ while (1) {
 			}
 			$data{"Uncached"} = $uncachedclear;
 			foreach (@values) {
-				my $value = owreadvalue("$customuncached" . "/$device", "$_");
+				my $value = owreadvalue("$customuncached" . "/$device", "$_", $cache{"$device"}{"$_"});
+				next if !defined($value); # Read error and no valid value so far
 				$value =~ s/^\s+//;
 				if ( $cache{"$device"}{"$_"} eq $value && !$republish ) {
 					LOGDEB "Custom:  Read Value: " . $customuncached . "/". $device . "/" . $_ . ": " . $value . " -> Value not changed -> skipping";
@@ -542,7 +548,7 @@ sub readdevices
 sub owreadvalue
 {
 
-	my ($owdevice, $owvalue) = @_;
+	my ($owdevice, $owvalue, $lastvalue) = @_;
 	my $value = undef;
 	eval {
 		$value = $owserver->read( "$owdevice/$owvalue" );
@@ -550,6 +556,10 @@ sub owreadvalue
 	};
 	if ($@ || !defined($value) ) {
 		my $error = $@ || 'Unknown failure';
+		if ($keeplast) {
+			LOGWARN "An error occurred - $error. " . ( defined($lastvalue) ? "Keeping last valid value '$lastvalue'" : "No valid value so far, nothing will be sent" );
+			return ($lastvalue);
+		}
         	LOGWARN "An error occurred - $error. Read value was $value. Value will be set to '-9999'";
 		$value = "-9999";
 	};
